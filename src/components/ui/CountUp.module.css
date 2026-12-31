@@ -1,0 +1,55 @@
+/* While counting, the real number turns transparent and keeps its place, and the
+   moving digits are drawn over it. A pseudo-element, so they never become part
+   of the page's text. */
+.count {
+  position: relative;
+}
+.count::after {
+  position: absolute;
+  right: 0;
+  /* Grows leftwards from the suffix, which therefore never moves. */
+  direction: rtl;
+  color: var(--ink);
+}
+
+.count[data-count] {
+  color: transparent;
+}
+.count[data-count]::after {
+  content: attr(data-count);
+}
+
+/* Until the script arrives, a number that will count shows 0 rather than its
+   final value, which would otherwise flash and jump back. If the script never
+   arrives, the real number appears by itself after 2.5s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .count:not([data-count]):not([data-counted]) {
+    animation: hidden-at-first 2.5s step-end;
+  }
+  .count:not([data-count]):not([data-counted])::after {
+    content: "0";
+    visibility: hidden;
+    animation: shown-at-first 2.5s step-end;
+  }
+}
+
+@keyframes hidden-at-first {
+  from {
+    color: transparent;
+  }
+}
+@keyframes shown-at-first {
+  from {
+    visibility: visible;
+  }
+}
+
+@media print {
+  .count {
+    color: inherit !important;
+    animation: none !important;
+  }
+  .count::after {
+    content: none !important;
+  }
+}

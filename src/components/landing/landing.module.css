@@ -1,0 +1,261 @@
+/* ==========================================================================
+   LANDING THEME
+   The home page's own look: mostly white, charcoal type, one purple for links
+   and icons, one pink for the main call to action.
+
+   How it stays contained: `.theme` re-declares the site's existing tokens. It
+   goes on the header, on the wrapper around everything BELOW the hero, on the
+   footer and on the dialogs, and only when page.tsx passes it in. So:
+     - the hero sits outside it and keeps every original value;
+     - /privacy and /terms never receive it and are unchanged.
+   Do not move these values into globals.css: that would restyle both.
+
+   Shape rule: buttons and fields 12px, cards 20px, photographs and panels 22px.
+   ========================================================================== */
+.theme {
+  /* Type */
+  --font-display: var(--font-mulish);
+  --size-section: clamp(30px, 22px + 1.6vw, 42px);
+  --size-secondary: clamp(26px, 20px + 1vw, 32px);
+
+  /* Ink */
+  --ink: #211b30;
+  --ink-2: #211b30;
+  --muted: #565361;
+  --muted-2: #716d7b;
+
+  /* Brand */
+  --violet: #6542c6;
+  --violet-deep: #5233a8;
+  --pink: #bc1261;
+  --pink-deep: #a00e52;
+  --pink-text: #bc1261;
+
+  /* Surfaces */
+  --bg-page: #ffffff;
+  --card: #ffffff;
+  --surface-soft: #fcfbfd;
+  --surface-lavender: #f8f6fc;
+  --border: #ece9f0;
+  --border-2: #dbd6e3;
+  --tint-lav: #f8f6fc;
+  --tint-lav-2: #f8f6fc;
+  --tint-pink: #fff7fa;
+  --tint-pink-2: #fff7fa;
+
+  /* The site's gradients become solid colours here. */
+  --grad-violet: #6542c6;
+  --grad-pink: #bc1261;
+
+  /* Elevation: no coloured glow anywhere in this theme. */
+  --shadow-card: 0 4px 18px rgba(31, 24, 50, 0.035);
+  --shadow-card-hover: 0 12px 32px rgba(31, 24, 50, 0.08);
+  --shadow-pink: none;
+  --shadow-violet: none;
+
+  /* Radii */
+  --r-btn: 12px;
+  --r-tile: 12px;
+  --r-card: 20px;
+  --r-lg: 22px;
+
+  /* Rhythm */
+  --section-y: 96px;
+
+  /* The floating header: its gap from the screen's edges and its height.
+     --bar is where its lower edge falls, which is what anchors have to clear. */
+  --nav-side: 32px;
+  --nav-top: 16px;
+  --nav-height: 76px;
+  --bar: calc(var(--nav-top) + var(--nav-height));
+
+  /* Read by the shared dialogs, which fall back to their own values elsewhere. */
+  --dialog-wash: none;
+  --field-border: #8e899b;
+  --field-placeholder: #716d7b;
+
+  color: var(--muted);
+}
+
+@media (max-width: 1024px) {
+  .theme {
+    --section-y: 72px;
+    --nav-side: 16px;
+    --nav-top: 12px;
+    --nav-height: 66px;
+  }
+}
+@media (max-width: 640px) {
+  .theme {
+    --section-y: 56px;
+    --nav-side: 12px;
+    --nav-top: 10px;
+    --nav-height: 62px;
+  }
+}
+
+.theme :is(h2, h3) {
+  font-weight: 700;
+}
+
+/* The skip link waits just above the screen, and its shadow used to show as a
+   grey smudge along the top of the page. Only noticeable on a white bar. */
+:global(body):has(.theme) :global(.kx-skip):not(:focus-visible) {
+  box-shadow: none;
+}
+
+.theme :focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+/* Fields sit close together, so their ring hugs the box instead. */
+.theme :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -1px;
+}
+
+/* Where an anchor lands. html already stops 96px short (scroll-padding-top).
+   A full section has padding of its own, so its edge tucks 32px behind the bar
+   and its heading arrives a comfortable distance below; a card or a heading
+   without any padding asks for a little more room instead. */
+.theme :is(section, article)[id] {
+  scroll-margin-top: 12px;
+}
+.theme :global(.kx-section)[id] {
+  scroll-margin-top: calc(var(--bar) - 32px - 96px);
+}
+
+/* ---------- Buttons ----------
+   Same global classes as the rest of the site, calmer inside this scope. */
+.theme :global(.kx-btn) {
+  height: 48px;
+  padding-inline: 24px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.theme :global(.kx-btn):hover {
+  transform: none;
+  box-shadow: none;
+}
+.theme :global(.kx-btn):active {
+  transform: translateY(1px);
+}
+.theme :global(.kx-btn--pink):hover {
+  background: var(--pink-deep);
+}
+.theme :global(.kx-btn--violet):hover {
+  background: var(--violet-deep);
+}
+.theme :global(.kx-btn--ghost) {
+  border-color: var(--border-2);
+  box-shadow: none;
+}
+.theme :global(.kx-btn--ghost):hover {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+/* The application form's submit is the one user of the violet-to-pink sweep. */
+.theme :global(.kx-btn--grad),
+.theme :global(.kx-btn--grad):hover {
+  background: var(--pink);
+  box-shadow: none;
+}
+.theme :global(.kx-btn--grad):hover {
+  background: var(--pink-deep);
+}
+
+/* ---------- Shared type ----------
+   A section that adjusts one of these qualifies its own class with a parent
+   (`.copy .lead`), so the result never depends on which stylesheet loads last. */
+.label {
+  margin-bottom: 14px;
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.title {
+  font-size: var(--size-section);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.titleSmall {
+  font-size: var(--size-secondary);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin-top: 16px;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* One sentence of a heading. Still wraps inside if a screen is that narrow. */
+.sentence {
+  display: inline-block;
+}
+
+/* Text action with a small arrow. 44px tall so it is an easy tap. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--violet);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  transition: color 0.2s var(--ease);
+}
+.link svg {
+  flex: none;
+  transition: transform 0.2s var(--ease);
+}
+.link:hover {
+  color: var(--violet-deep);
+}
+.link:hover svg {
+  transform: translateX(3px);
+}
+
+/* Plain ticked list: a mark and the words, no coloured discs. */
+.ticks {
+  display: grid;
+  gap: 10px;
+}
+.ticks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ticks svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--violet);
+}
+
+@media (max-width: 640px) {
+  .label {
+    margin-bottom: 10px;
+  }
+  .lead {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+}

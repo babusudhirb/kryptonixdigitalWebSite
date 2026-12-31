@@ -1,0 +1,25 @@
+/* Both classes do nothing for visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    opacity: 0;
+  }
+
+  /* `backwards`, not `both`: once finished, the element's own styles are back
+     in charge, so a card's hover lift is not overridden by the last keyframe. */
+  .entering {
+    animation: appear 0.45s var(--ease) backwards;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media print {
+  .waiting {
+    opacity: 1;
+  }
+}

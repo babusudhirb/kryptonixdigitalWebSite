@@ -2,29 +2,47 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, X } from "lucide-react";
-import { nav, primaryCta } from "@/content/site";
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { landingLabel, nav, primaryCta } from "@/content/site";
 import { useDialog } from "@/components/ui/DialogProvider";
 import { sectionHref } from "@/lib/links";
 import { Logo } from "./Logo";
 import styles from "./Header.module.css";
 
-export function Header() {
+/**
+ * `variant="landing"` is the home page's floating glass bar with its plainer
+ * labels; `className` carries that page's theme. /privacy and /terms use the
+ * default, which looks as it always has.
+ */
+export function Header({
+  variant = "default",
+  className = "",
+}: {
+  variant?: "default" | "landing";
+  className?: string;
+}) {
+  const landing = variant === "landing";
+  /* The scrim and the drawer are siblings of the bar, so each needs the theme. */
+  const scope = landing ? `${styles.landing} ${className}` : className;
+  const label = (text: string) => (landing ? landingLabel(text) : text);
   const { open: openDialog } = useDialog();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("#top");
 
+  const topRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  /* Solidify the bar once the hero starts scrolling away. */
+  /* Solidify the bar once the page's first 24px have scrolled away. Watching a
+     marker instead of the scroll event: this runs twice per visit, not on every
+     frame of scrolling. */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    if (!topRef.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([marker]) => setScrolled(!marker.isIntersecting));
+    io.observe(topRef.current);
+    return () => io.disconnect();
   }, []);
 
   /* Highlight the section currently in view. */
@@ -49,9 +67,12 @@ export function Header() {
     return () => io.disconnect();
   }, []);
 
+  /* `preventScroll` here and below: the bar is sticky and the drawer fixed, so
+     both are on screen already, but html's scroll-padding makes the browser
+     think the top 96px is covered and jump half a screen to "reveal" them. */
   const close = useCallback(() => {
     setOpen(false);
-    toggleRef.current?.focus();
+    toggleRef.current?.focus({ preventScroll: true });
   }, []);
 
   /* The drawer only exists below 1025px. If the viewport crosses that line while
@@ -103,7 +124,7 @@ export function Header() {
 
     document.addEventListener("keydown", onKey);
     // Move focus into the drawer so keyboard users land inside it.
-    panelRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
+    panelRef.current?.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true });
 
     return () => {
       document.body.style.overflow = overflow;
@@ -114,7 +135,11 @@ export function Header() {
 
   return (
     <>
-      <header className={`${styles.header} ${scrolled ? styles.solid : ""}`}>
+      <div ref={topRef} className={styles.top} aria-hidden="true" />
+
+      <header
+        className={`${styles.header} ${scrolled ? styles.solid : ""} ${open ? styles.menuOpen : ""} ${scope}`}
+      >
         <div className={`kx-container ${styles.bar}`}>
           <a
             href={sectionHref("#top", pathname)}
@@ -133,7 +158,7 @@ export function Header() {
                     className={`${styles.navLink} ${active === item.href ? styles.navActive : ""}`}
                     aria-current={active === item.href ? "page" : undefined}
                   >
-                    {item.label}
+                    {label(item.label)}
                   </a>
                 </li>
               ))}
@@ -147,7 +172,11 @@ export function Header() {
               className={`kx-btn kx-btn--pink kx-btn--sm ${styles.cta}`}
             >
               {primaryCta.label}
-              <ArrowRight size={17} className="kx-arrow" aria-hidden="true" />
+              {landing ? (
+                <ArrowUpRight size={17} aria-hidden="true" />
+              ) : (
+                <ArrowRight size={17} className="kx-arrow" aria-hidden="true" />
+              )}
             </button>
 
             <button
@@ -172,13 +201,13 @@ export function Header() {
           away by `.panelClip`, which is why the burger did nothing below the
           fold. Out here it is anchored to the viewport at every scroll offset. */}
       <div
-        className={`${styles.scrim} ${open ? styles.scrimOpen : ""}`}
+        className={`${styles.scrim} ${open ? styles.scrimOpen : ""} ${scope}`}
         onClick={close}
         aria-hidden="true"
       />
       {/* Fixed, viewport-sized clip frame. Without it the off-canvas panel
           still counts toward the document's scroll width even while hidden. */}
-      <div className={styles.panelClip} aria-hidden={!open || undefined}>
+      <div className={`${styles.panelClip} ${scope}`} aria-hidden={!open || undefined}>
         <div
           id="kx-mobile-nav"
           ref={panelRef}
@@ -196,9 +225,10 @@ export function Header() {
                   <a
                     href={sectionHref(item.href, pathname)}
                     className={styles.panelLink}
+                    aria-current={landing && active === item.href ? "page" : undefined}
                     onClick={close}
                   >
-                    {item.label}
+                    {label(item.label)}
                   </a>
                 </li>
               ))}
@@ -215,7 +245,11 @@ export function Header() {
             }}
           >
             {primaryCta.label}
-            <ArrowRight size={18} className="kx-arrow" aria-hidden="true" />
+            {landing ? (
+              <ArrowUpRight size={18} aria-hidden="true" />
+            ) : (
+              <ArrowRight size={18} className="kx-arrow" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>

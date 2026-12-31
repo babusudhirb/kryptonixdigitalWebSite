@@ -15,6 +15,7 @@ export function Modal({
   labelledBy,
   children,
   size = "sm",
+  className = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -22,6 +23,7 @@ export function Modal({
   labelledBy: string;
   children: React.ReactNode;
   size?: "sm" | "lg";
+  className?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -35,8 +37,9 @@ export function Modal({
   const close = useCallback(() => {
     onClose();
     // Hand focus back to the button that opened this, so keyboard users do not
-    // get dropped at the top of the document.
-    restoreRef.current?.focus?.();
+    // get dropped at the top of the document. Without `preventScroll`, closing a
+    // dialog opened from the sticky header moved the page up half a screen.
+    restoreRef.current?.focus?.({ preventScroll: true });
   }, [onClose]);
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export function Modal({
     document.addEventListener("keydown", onKey);
     // Land on the panel itself rather than the first control, so a screen
     // reader announces the dialog's name before its fields.
-    panelRef.current?.focus();
+    panelRef.current?.focus({ preventScroll: true });
 
     return () => {
       document.body.style.overflow = overflow;
@@ -83,7 +86,7 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className={styles.root} role="presentation">
+    <div className={`${styles.root} ${className}`} role="presentation">
       <div className={styles.backdrop} onClick={close} aria-hidden="true" />
       <div
         ref={panelRef}

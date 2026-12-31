@@ -1,299 +1,161 @@
-/* Wide process card beside a narrower results card, as in the reference. */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: stretch;
+.band {
+  background: var(--card);
 }
 
-.card {
-  position: relative;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--border);
-  background: linear-gradient(150deg, #fdfbff 0%, #f8f4fd 100%);
-  box-shadow: var(--shadow-card);
-  padding: 32px;
-  overflow: hidden;
-}
-
-.process {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 26px;
-  align-items: center;
-}
-
-/* Grid items default to `min-width: auto`, which would let the phone step rail
-   below grow to its content width instead of scrolling inside itself. */
-.processCopy {
-  min-width: 0;
-}
-
-.title {
-  margin-top: 14px;
-  font-size: clamp(21px, 1.4vw + 12px, 27px);
-}
-
-/* Narrower card, so this heading needs a slightly tighter setting to keep to
-   two lines like the reference. */
-.results .title {
-  font-size: clamp(20px, 1.2vw + 12px, 25px);
-}
-
-.lead {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-/* ---------- Process timeline ---------- */
+/* ---------- Process: four steps along one thin line ---------- */
 .steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 30px 0 0;
+  gap: 32px;
+  margin: 48px 0 0;
 }
 
 .step {
   position: relative;
-  min-width: 0;
 }
 
-.disc {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  background: var(--grad-violet);
-  color: #fff;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
-  position: relative;
-  z-index: 2;
-}
-
-/* Dashed connector between discs, with a small arrow head. */
 .step:not(:last-child)::before {
   content: "";
   position: absolute;
-  left: 46px;
-  right: 14px;
   top: 18px;
-  height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    #c9b6ed 0 5px,
-    transparent 5px 11px
-  );
+  left: 52px;
+  right: -20px;
+  height: 1px;
+  background: #cfc7de;
 }
 
-.step:not(:last-child)::after {
-  content: "→";
-  position: absolute;
-  right: 0;
-  top: 8px;
+.num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cfc7de;
+  border-radius: 999px;
+  color: var(--violet);
   font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  color: #b79fe4;
 }
 
 .stepTitle {
-  margin-top: 16px;
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
 }
 
 .stepBody {
   margin-top: 6px;
+  max-width: 30ch;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-  padding-right: 6px;
-}
-
-/* ---------- Circular team visual ---------- */
-.ring {
-  position: relative;
-  flex: none;
-  width: 188px;
-  height: 188px;
-  border-radius: 999px;
-  padding: 9px;
-  border: 2px dashed #c4a9ef;
-  display: grid;
-  place-items: center;
-}
-
-/* Small accent dot on the ring, as in the reference. */
-.ring::after {
-  content: "";
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--violet);
-  transform: translate(-50%, -50%);
-}
-
-.ringImage {
-  width: 100%;
-  height: 100%;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #f1e9fd;
+  font-size: 15.5px;
+  line-height: 1.6;
 }
 
 /* ---------- Results ---------- */
 .results {
-  display: flex;
-  flex-direction: column;
-  /* Stops the eyebrow pill from stretching to the card width. */
-  align-items: flex-start;
-  background: linear-gradient(150deg, #fdfaff 0%, #faf3fd 100%);
-}
-
-.resultsBody {
-  align-self: stretch;
-}
-
-.resultsBody {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  margin-top: 4px;
-}
-
-.wins {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  margin: 18px 0 0;
-  flex: 1;
-  min-width: 0;
-}
-
-.wins li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.check {
   display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--grad-violet);
-  color: #fff;
-  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 72px;
+  margin-top: 80px;
 }
 
+.team {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 32px 32px 0;
+  border-radius: var(--r-lg);
+  background: var(--surface-lavender);
+}
+.teamImage {
+  width: 100%;
+  max-width: 460px;
+}
+
+.resultsBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 20px;
+}
+.resultsBody ul {
+  gap: 14px;
+}
+.resultsBody ul li {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* Gives way before the list does, down to whatever the screen leaves it. */
 .chart {
-  flex: none;
-  width: 44%;
-  max-width: 214px;
+  flex: 0 1 250px;
+  min-width: 0;
   height: auto;
-  align-self: center;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1180px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  .ring {
-    width: 260px;
-    height: 260px;
+@media (max-width: 1024px) {
+  .results {
+    gap: 40px;
+    margin-top: 64px;
   }
   .chart {
-    max-width: 300px;
+    flex-basis: 190px;
+  }
+  .steps {
+    gap: 24px;
   }
 }
 
-@media (max-width: 860px) {
-  .card {
-    padding: 28px 24px;
-  }
-  .process {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .ring {
-    justify-self: center;
-  }
+/* The line turns vertical and the steps read straight down. */
+@media (max-width: 760px) {
   .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 36px;
   }
-  /* Connectors only make sense along a single row. */
-  .step:nth-child(2n)::before,
-  .step:nth-child(2n)::after {
-    display: none;
-  }
-}
-
-@media (max-width: 560px) {
-  /* Four stacked blocks ran to ~560px and shoved the team visual off-screen.
-     A snap rail keeps all four on one connected line at ~150px tall. The
-     overflow lives on this element, so the page itself never scrolls
-     sideways. */
-  .steps {
-    display: flex;
-    grid-template-columns: none;
-    min-width: 0;
-    gap: 14px;
-    /* Stays inside the card's own padding: bleeding it to the card edge put
-       the "01" disc hard against the border. */
-    margin: 22px 0 0;
-    padding: 0 0 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-  }
-  /* Narrow enough that a third step peeks in, so the rail reads as scrollable. */
   .step {
-    flex: 0 0 168px;
-    scroll-snap-align: start;
-  }
-  /* Connectors are the point of a rail, so the pair the two-column layout
-     above suppressed comes back between all four steps. */
-  .step:nth-child(2n):not(:last-child)::before,
-  .step:nth-child(2n):not(:last-child)::after {
-    display: block;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 18px;
   }
   .step:not(:last-child)::before {
-    right: -8px;
+    top: 44px;
+    bottom: -20px;
+    left: 18px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .num {
+    grid-row: 1 / span 2;
+  }
+  .stepTitle {
+    margin-top: 5px;
+    font-size: 18px;
   }
   .stepBody {
-    padding-right: 0;
+    grid-column: 2;
+    max-width: none;
   }
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 56px;
+  }
+  .team {
+    padding: 24px 20px 0;
+  }
+}
 
-  /* Stop the wins list and the chart crowding each other on narrow screens. */
+@media (max-width: 400px) {
   .resultsBody {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
+    gap: 16px;
   }
   .chart {
-    width: 100%;
-    max-width: 280px;
-    align-self: center;
-  }
-  /* With the rail this short, the team visual now follows immediately. */
-  .ring {
-    width: min(200px, 60vw);
-    height: min(200px, 60vw);
+    flex-basis: 150px;
   }
 }

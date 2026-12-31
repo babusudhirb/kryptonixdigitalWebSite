@@ -5,11 +5,15 @@ import { Modal } from "./Modal";
 import { ComingSoon } from "./ComingSoon";
 import { LeadForm } from "./LeadForm";
 import { ApplicationForm } from "./ApplicationForm";
+import type { LeadInterest } from "@/content/site";
 
 export type DialogKind = "lead" | "salon" | "gym" | "apply";
 
 type Ctx = {
-  /** `payload` is the pre-selected role id when opening "apply" from a role row. */
+  /**
+   * `payload` pre-selects one answer in the form being opened: a role id for
+   * "apply", or a `LeadInterest` for "lead" (each service card sends its own).
+   */
   open: (kind: DialogKind, payload?: string) => void;
   close: () => void;
 };
@@ -23,7 +27,14 @@ export function useDialog() {
   return ctx;
 }
 
-export function DialogProvider({ children }: { children: React.ReactNode }) {
+export function DialogProvider({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  /** Added to the dialog itself, not to the page: the home page's theme. */
+  className?: string;
+}) {
   const [state, setState] = useState<{ kind: DialogKind; payload?: string } | null>(null);
 
   const open = useCallback(
@@ -44,9 +55,14 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
         onClose={close}
         size={kind === "lead" || kind === "apply" ? "lg" : "sm"}
         labelledBy="kx-dialog-title"
+        className={className}
       >
         {kind === "lead" ? (
-          <LeadForm titleId="kx-dialog-title" onDone={close} />
+          <LeadForm
+            titleId="kx-dialog-title"
+            interest={state?.payload as LeadInterest | undefined}
+            onDone={close}
+          />
         ) : kind === "apply" ? (
           <ApplicationForm
             titleId="kx-dialog-title"

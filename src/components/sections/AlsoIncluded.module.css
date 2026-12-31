@@ -1,0 +1,70 @@
+.more {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--violet);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.2s var(--ease);
+}
+.control::-webkit-details-marker {
+  display: none;
+}
+.control:hover {
+  color: var(--violet-deep);
+}
+.control svg {
+  flex: none;
+  transition: transform 0.32s var(--ease);
+}
+.control[aria-expanded="true"] svg,
+.more[open] .control svg {
+  transform: rotate(180deg);
+}
+
+.list {
+  padding: 8px 0 4px;
+}
+
+/* From no height to whatever height the list needs. `visibility` keeps the
+   closed list away from screen readers and from text search. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.32s var(--ease), opacity 0.2s ease,
+    visibility 0s linear 0.32s;
+}
+.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows 0.32s var(--ease), opacity 0.32s ease, visibility 0s;
+}
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .more {
+    margin-top: 4px;
+  }
+  .control {
+    min-height: 44px;
+  }
+  .list {
+    padding-top: 2px;
+  }
+}

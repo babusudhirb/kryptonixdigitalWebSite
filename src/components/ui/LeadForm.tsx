@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
-import { leadForm } from "@/content/site";
+import { leadForm, type LeadInterest } from "@/content/site";
 import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { Honeypot, honeypotValue } from "./Honeypot";
 import styles from "./LeadForm.module.css";
@@ -39,8 +39,18 @@ function validate(v: Values): Errors {
   return e;
 }
 
-export function LeadForm({ titleId, onDone }: { titleId: string; onDone: () => void }) {
-  const [values, setValues] = useState<Values>(EMPTY);
+export function LeadForm({
+  titleId,
+  interest,
+  onDone,
+}: {
+  titleId: string;
+  /** Pre-selects "What are you looking for?" when opened from a service. */
+  interest?: LeadInterest;
+  onDone: () => void;
+}) {
+  const preset = leadForm.interests.find((option) => option === interest) ?? "";
+  const [values, setValues] = useState<Values>({ ...EMPTY, interest: preset });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const formRef = useRef<HTMLFormElement>(null);

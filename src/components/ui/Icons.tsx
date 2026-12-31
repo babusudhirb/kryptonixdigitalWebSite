@@ -1,9 +1,9 @@
 import {
   Bot,
   Brush,
-  Building2,
   CalendarCheck,
   ChartNoAxesColumnIncreasing,
+  ChartNoAxesCombined,
   CodeXml,
   CreditCard,
   Database,
@@ -11,7 +11,7 @@ import {
   FileSearch,
   Gauge,
   Globe,
-  Headset,
+  LayoutDashboard,
   Link2,
   MapPin,
   Megaphone,
@@ -20,11 +20,8 @@ import {
   PhoneCall,
   Rocket,
   Scissors,
-  Search,
   Send,
   Server,
-  Settings,
-  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -39,21 +36,6 @@ import {
  * `content/site.ts`, which keeps the content layer free of React imports.
  */
 export const icons = {
-  // Metric strip
-  users: Users,
-  leads: TrendingUp,
-  retention: ShieldCheck,
-  support: Headset,
-  industries: Building2,
-
-  // Services
-  code: CodeXml,
-  search: Search,
-  target: Target,
-  bot: Bot,
-  monitor: Monitor,
-  chart: ChartNoAxesColumnIncreasing,
-
   // SEO pillars
   onpage: FileSearch,
   offpage: Link2,
@@ -63,6 +45,7 @@ export const icons = {
   // Ads journey
   spend: Wallet,
   clicks: MousePointerClick,
+  leads: TrendingUp,
   bookings: CalendarCheck,
   revenue: TrendingUp,
 
@@ -74,7 +57,8 @@ export const icons = {
   crm: Database,
 
   // Services (salon & gym)
-  cog: Settings,
+  dashboard: LayoutDashboard,
+  growth: ChartNoAxesCombined,
   globe: Globe,
   megaphone: Megaphone,
   phoneCall: PhoneCall,
@@ -84,11 +68,17 @@ export const icons = {
   dumbbell: Dumbbell,
 
   // Careers
+  code: CodeXml,
   server: Server,
   brush: Brush,
   rocket: Rocket,
+  users: Users,
+  chart: ChartNoAxesColumnIncreasing,
 
   // Misc
+  target: Target,
+  bot: Bot,
+  monitor: Monitor,
   card: CreditCard,
 } satisfies Record<string, LucideIcon>;
 

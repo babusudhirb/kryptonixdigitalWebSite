@@ -29,6 +29,23 @@ export const brand = {
 } as const;
 
 /**
+ * The Bengaluru office. The home page's footer and the JSON-LD in layout.tsx
+ * both read it from here, so the two can never disagree.
+ */
+export const office = {
+  name: "Kryptonix Digital & AI Solutions",
+  street:
+    "4th Floor, VV Arcade, 1st Cross Road, Above Kanti Sweets, B Block, AECS Layout, Brookefield",
+  city: "Bengaluru",
+  region: "Karnataka",
+  postalCode: "560037",
+  country: { name: "India", code: "IN" },
+  /** A Maps search, because the project has no Google Business Profile link. */
+  mapsHref:
+    "https://www.google.com/maps/search/?api=1&query=Kryptonix+Digital+AI+Solutions+VV+Arcade+1st+Cross+Road+Above+Kanti+Sweets+AECS+Layout+Brookefield+Bengaluru+560037",
+} as const;
+
+/**
  * Primary conversion, reused in the header, hero and CTA banner. There is no
  * href: every instance opens the strategy-call form via the dialog provider.
  */
@@ -48,6 +65,18 @@ export const nav = [
   { label: "Contact", href: "#contact" },
 ] as const;
 
+/**
+ * The home page calls two of those anchors by plainer names, in its header and
+ * its footer. Only the label differs: hrefs and section ids are the same
+ * everywhere, and /privacy and /terms keep the original wording.
+ */
+const LANDING_LABELS: Record<string, string> = {
+  "Case Studies": "Our Work",
+  "About Us": "Our Process",
+};
+
+export const landingLabel = (label: string) => LANDING_LABELS[label] ?? label;
+
 export const hero = {
   badge: "Digital Growth + Software Solutions",
   headline: ["Build Better.", "Grow Faster.", "Scale Smarter."],
@@ -58,176 +87,158 @@ export const hero = {
     "Kryptonix growth system: a consultant with a laptop surrounded by an orbit of SEO, Ads, Website, Software, Automation and Growth services",
 } as const;
 
-export type MetricIcon = "users" | "leads" | "retention" | "support" | "industries";
-
-export const metrics: { value: string; label: string; icon: MetricIcon }[] = [
-  { value: "250+", label: "Businesses Empowered", icon: "users" },
-  { value: "50K+", label: "Leads Generated", icon: "leads" },
-  { value: "98%", label: "Client Retention", icon: "retention" },
-  { value: "24/7", label: "Support & Automation", icon: "support" },
-  { value: "10+", label: "Industries Served", icon: "industries" },
-];
-
-export type ServiceIcon =
-  | "cog"
-  | "globe"
-  | "search"
-  | "megaphone"
-  | "phoneCall"
-  | "chart";
-
-/**
- * Short label used under the banner illustration on phones, where the arc of
- * six icons in the artwork is too small to read.
- */
-export type ServiceChip = { label: string; icon: ServiceIcon };
-
 export const servicesHead = {
-  badge: "Our services",
-  /** Rendered as: plain / violet accent / pink accent. */
-  headline: ["What We Do For", "Salons", "& Gyms"],
-  lead: "We don't just market your business — we build the software, ads, and automation that run it.",
-  bannerAlt:
-    "A salon owner and a gym owner each working on a laptop, ringed by the six Kryptonix services: management software, website and booking, local SEO, ads that convert, missed-call automation and growth playbook.",
+  label: "Our services",
+  headline: "How we help salons and gyms grow",
+  lead: "From online bookings to customer follow-ups, we build the software and marketing systems that help your business run smoothly.",
 } as const;
 
 /**
- * Six cards in a 3 x 2 grid, collapsing to 2 then 1 column. `tone` alternates
- * diagonally (lav, pink, lav / pink, lav, pink) so no two same-tinted cards
- * ever touch. `points` is four items on every card except 01, which carries
- * five in the reference artwork.
+ * The two photographs above the service cards. Real photography under the
+ * Shopify (Burst) licence: source, credit and terms are in
+ * docs/image-sources.md. The people shown are not Kryptonix customers, so no
+ * copy may suggest that they are.
+ *
+ * `focus` is the object-position that keeps the subject in frame when the box
+ * is narrower or shorter than the 1600 x 966 file.
+ */
+export const servicePhotos = [
+  {
+    src: "/assets/services/salon-professional.webp",
+    alt: "A stylist blow-drying a client's hair beside a bright salon window",
+    caption: "For salons",
+    focus: "18% 60%",
+  },
+  {
+    src: "/assets/services/gym-professional.webp",
+    alt: "A gym member in boxing gloves smiling during a pad session with her trainer",
+    caption: "For gyms",
+    focus: "64% 40%",
+  },
+] as const;
+
+export const SERVICE_PHOTO_SIZE = { w: 1600, h: 966 } as const;
+
+/**
+ * Six cards: 3 x 2, then 2 x 3, then a single column. `points` is always three
+ * items so the cards line up; everything else a customer may want to know lives
+ * in `more`, behind the card's "Also included" disclosure.
+ *
+ * `interest` is the option this service pre-selects in the enquiry form. It is
+ * typed against `leadForm.interests`, so a typo fails the build.
+ *
+ * `tone` picks the pastel the card shows on hover; the colours themselves are in
+ * Services.module.css.
  */
 export const services: {
   num: string;
-  title: [string, string];
+  title: string;
   body: string;
-  /** One-line blurb for the compact 2 x 3 phone grid, where `body` is too long.
-   *  The compact card's title comes from `serviceChips`, which is index-aligned
-   *  with this array. */
-  short: string;
-  points: string[];
+  points: [string, string, string];
+  more: string[];
   cta: string;
-  icon: ServiceIcon;
-  tone: "lav" | "pink";
+  icon: "dashboard" | "globe" | "local" | "megaphone" | "phoneCall" | "growth";
+  tone: "lavender" | "blush" | "sky" | "peach" | "mint" | "orchid";
+  interest: LeadInterest;
 }[] = [
   {
     num: "01",
-    title: ["Salon & Gym", "Management Software"],
-    body: "Custom booking, staff, payroll, and inventory systems tailored to how your business actually runs.",
-    short: "Custom booking, staff, payroll, and inventory systems.",
+    title: "Management Software",
+    body: "Manage appointments, staff, billing and inventory from one place.",
     points: [
+      "Appointment scheduling",
+      "Staff and payroll management",
+      "Inventory and customer records",
+    ],
+    more: [
       "Built to your exact workflow",
-      "Staff scheduling & payroll",
-      "Inventory & stock tracking",
-      "Client records & history",
+      "Client history and stock tracking",
       "Ongoing support included",
     ],
-    cta: "Build My Software",
-    icon: "cog",
-    tone: "lav",
+    cta: "Explore software",
+    icon: "dashboard",
+    tone: "lavender",
+    interest: "Software Development",
   },
   {
     num: "02",
-    title: ["Salon & Gym", "Website & Booking Pages"],
-    body: "Fast, mobile-first websites built to turn visitors into booked appointments and members.",
-    short: "Fast, mobile-first websites to turn visitors into booked clients.",
-    points: [
-      "Online booking built in",
-      "Mobile-first design",
-      "Fast load times",
-      "SEO-ready structure",
-    ],
-    cta: "Get My Website",
+    title: "Website & Online Booking",
+    body: "Give customers a simple way to discover your business and book appointments online.",
+    points: ["Mobile-friendly website", "Online booking integration", "Search-friendly structure"],
+    more: ["Fast load times", "Pages planned around bookings and memberships"],
+    cta: "Explore websites",
     icon: "globe",
-    tone: "pink",
+    tone: "blush",
+    interest: "Web Development",
   },
   {
     num: "03",
-    title: ["Local SEO", "for Salons & Gyms"],
-    body: "Get found first when someone nearby searches for a salon or gym like yours.",
-    short: "Get found first when someone nearby searches for a salon or gym.",
-    points: [
-      "Google Business Profile optimization",
-      "Local keyword targeting",
-      "Verified backlink building",
-      "Monthly ranking reports",
-    ],
-    cta: "Grow My Visibility",
-    icon: "search",
-    tone: "lav",
+    title: "Local SEO",
+    body: "Help nearby customers find your salon or gym when they search online.",
+    points: ["Google Business Profile", "Local search optimisation", "Performance reporting"],
+    more: ["Local keyword targeting", "Verified backlink building", "Monthly ranking reports"],
+    cta: "Explore local SEO",
+    icon: "local",
+    tone: "sky",
+    interest: "SEO",
   },
   {
     num: "04",
-    title: ["Ads That", "Convert"],
-    body: "Google and Meta campaigns built around calls and bookings, not just clicks.",
-    short: "Google and Meta campaigns built around calls and bookings, not just clicks.",
-    points: [
-      "Google & Meta ad management",
+    title: "Google & Meta Ads",
+    body: "Reach potential customers through targeted advertising built around enquiries and bookings.",
+    points: ["Campaign management", "Lead and call tracking", "Transparent reporting"],
+    more: [
+      "Planned around calls and bookings, not just clicks",
       "Call tracking on every campaign",
-      "Lower cost per lead",
-      "Transparent spend reporting",
+      "Managed to bring down your cost per lead",
     ],
-    cta: "Launch Ads That Convert",
+    cta: "Explore advertising",
     icon: "megaphone",
-    tone: "pink",
+    tone: "peach",
+    interest: "Google Ads",
   },
   {
     num: "05",
-    title: ["Missed-Call &", "Appointment Automation"],
-    body: "Every missed call is a lost client. We make sure none of them slip through.",
-    short: "Every missed call is a lost client. We make sure none slip through.",
-    points: [
-      "Missed-call text-back",
-      "Automated appointment reminders",
-      "WhatsApp/SMS follow-up",
-      "Lead routing to your team",
-    ],
-    cta: "Automate My Business",
+    title: "Appointment Automation",
+    body: "Follow up on missed calls and keep customers informed about their appointments.",
+    points: ["Missed-call follow-ups", "Appointment reminders", "WhatsApp and SMS workflows"],
+    more: ["Automatic text-back when you miss a call", "Lead routing to your team"],
+    cta: "Explore automation",
     icon: "phoneCall",
-    tone: "lav",
+    tone: "mint",
+    interest: "AI & Automation",
   },
   {
     num: "06",
-    title: ["Growth Playbook", "for Owners"],
-    body: "Ongoing strategy on pricing, staffing, and offers — based on your own numbers.",
-    short: "Ongoing strategy on pricing, staffing, and offers — based on your own numbers.",
-    points: [
-      "Pricing & offer strategy",
-      "Staffing recommendations",
-      "Monthly growth reporting",
-      "A partner, not a vendor",
-    ],
-    cta: "Build My Growth Plan",
-    icon: "chart",
-    tone: "pink",
+    title: "Growth Consulting",
+    body: "Make business decisions using your customer, staffing and sales information.",
+    points: ["Pricing and offers", "Staffing recommendations", "Monthly business reviews"],
+    more: ["Advice based on your own numbers", "Monthly growth reporting", "A partner, not a vendor"],
+    cta: "Explore consulting",
+    icon: "growth",
+    tone: "orchid",
+    interest: "Business Growth",
   },
 ];
 
-/** Short titles for the compact 2 x 3 phone grid — the live, legible
- *  restatement of the banner's baked icon arc. Index-aligned with `services`. */
-export const serviceChips: ServiceChip[] = [
-  { label: "Management Software", icon: "cog" },
-  { label: "Website & Booking", icon: "globe" },
-  { label: "Local SEO", icon: "search" },
-  { label: "Ads That Convert", icon: "megaphone" },
-  { label: "Missed-Call Automation", icon: "phoneCall" },
-  { label: "Growth Playbook", icon: "chart" },
-];
+export const solutionsHead = {
+  headline: "One business. One system. Complete control.",
+  lead: "Software built to simplify operations, delight customers and accelerate growth.",
+} as const;
 
 export const products = [
   {
     id: "salon-software",
-    tone: "violet" as const,
     crop: "salon" as const,
-    title: ["Salon Growth", "Management Software"],
-    body: "Manage appointments, staff, customers, inventory, payroll, billing and grow your salon business effortlessly.",
+    title: "Salon Growth Management Software",
+    body: "Manage appointments, staff, customers, inventory, payroll and billing in one place.",
     features: [
-      "Appointments & Scheduling",
-      "Staff & Payroll Management",
-      "Inventory & Product Control",
-      "Billing & Invoicing",
-      "Customer Loyalty Program",
-      "Business Analytics",
+      "Appointments and scheduling",
+      "Staff and payroll management",
+      "Inventory and product control",
+      "Billing and invoicing",
+      "Customer loyalty programme",
+      "Business analytics",
     ],
     cta: "Explore Salon Software",
     /** Opens the Salon "coming soon" dialog — see DialogProvider. */
@@ -237,17 +248,16 @@ export const products = [
   },
   {
     id: "gym-software",
-    tone: "pink" as const,
     crop: "gym" as const,
-    title: ["Gym Management", "Software"],
-    body: "All-in-one gym management system to manage members, trainers, workouts, attendance, payments and more.",
+    title: "Gym Management Software",
+    body: "Manage members, trainers, workouts, attendance and payments in one system.",
     features: [
-      "Member Management",
-      "Workout & Plans",
-      "Attendance Tracking",
-      "Payroll Management",
-      "Inventory Control",
-      "Reports & Analytics",
+      "Member management",
+      "Workouts and plans",
+      "Attendance tracking",
+      "Payroll management",
+      "Inventory control",
+      "Reports and analytics",
     ],
     cta: "Explore Gym Software",
     dialog: "gym" as const,
@@ -257,17 +267,16 @@ export const products = [
 ];
 
 export const seo = {
-  badge: "SEO that brings you customers",
-  headline: ["Rank Higher.", "Get More Customers."],
-  lead: "We use proven SEO strategies to increase your visibility, drive organic traffic and grow your business.",
+  headline: "SEO that brings you customers",
+  lead: "We use proven SEO strategies to increase your visibility and drive organic traffic.",
   pillars: [
     {
-      title: "On-Page SEO",
-      body: "Optimize your website for search engines and users.",
+      title: "On-page SEO",
+      body: "Optimise your website for search engines and users.",
       icon: "onpage" as const,
     },
     {
-      title: "Off-Page SEO",
+      title: "Off-page SEO",
       body: "Build authority with quality backlinks and mentions.",
       icon: "offpage" as const,
     },
@@ -277,22 +286,22 @@ export const seo = {
       icon: "local" as const,
     },
     {
-      title: "SEO Analytics",
+      title: "SEO analytics",
       body: "Track performance and improve what matters.",
       icon: "analytics" as const,
     },
   ],
   cta: "Grow My Visibility",
+  interest: "SEO" satisfies LeadInterest,
   imageAlt:
     "Kryptonix SEO specialist holding a magnifying glass, representing search visibility and organic discovery",
 };
 
 export const ads = {
-  badge: "Ads that deliver results",
-  headline: ["Don't Just Get Traffic.", "Get Real Results."],
-  lead: "Targeted ad campaigns that bring quality leads, lower cost per lead and higher returns.",
+  headline: "Ads that deliver results",
+  lead: "Targeted campaigns that bring quality leads, lower cost per lead and higher returns.",
   journey: [
-    { label: "Ad Spend", icon: "spend" as const },
+    { label: "Ad spend", icon: "spend" as const },
     { label: "Clicks", icon: "clicks" as const },
     { label: "Leads", icon: "leads" as const },
     { label: "Bookings", icon: "bookings" as const },
@@ -302,56 +311,57 @@ export const ads = {
    * Directional outcomes rather than invented figures — these say what every
    * campaign is optimised toward without claiming unverified numbers.
    */
+  optimiseTitle: "What every campaign is optimised for",
   optimise: [
-    { label: "Ad Spend", trend: "down" as const, note: "Controlled" },
-    { label: "Leads Generated", trend: "up" as const, note: "Higher" },
-    { label: "Cost Per Lead", trend: "down" as const, note: "Lower" },
-    { label: "Conversions", trend: "up" as const, note: "Higher" },
+    "Controlled ad spend",
+    "More leads generated",
+    "Lower cost per lead",
+    "Higher conversions",
   ],
   cta: "Launch Ads That Convert",
+  interest: "Google Ads" satisfies LeadInterest,
   imageAlt:
     "Kryptonix paid ads specialist reviewing campaign performance on a phone",
 };
 
 export const automation = {
-  badge: "Automate. Save time. Grow more.",
-  headline: ["Let Your Business", "Run on Autopilot."],
+  headline: "Automation that saves you time",
   lead: "We use AI and automation to handle repetitive tasks, improve response times and free your team to focus on growth.",
   flow: [
-    { label: "Lead Comes In", icon: "lead" as const },
-    { label: "AI Qualifies Lead", icon: "qualify" as const },
-    { label: "Instant Follow-Up", icon: "followup" as const },
-    { label: "Appointment Booked", icon: "booked" as const },
-    { label: "CRM Updated", icon: "crm" as const },
+    { label: "Lead comes in", icon: "lead" as const },
+    { label: "AI qualifies lead", icon: "qualify" as const },
+    { label: "Instant follow-up", icon: "followup" as const },
+    { label: "Appointment booked", icon: "booked" as const },
+    { label: "CRM updated", icon: "crm" as const },
   ],
   outcomes: ["Faster response times", "No missed leads", "More time for growth"],
   cta: "Automate My Business",
+  interest: "AI & Automation" satisfies LeadInterest,
 };
 
 export const process = {
-  badge: "Our process",
-  headline: "From Strategy to Growth.",
-  lead: "A simple process that delivers powerful results.",
+  headline: "Our process: from strategy to growth",
+  lead: "Four simple steps, so you always know what happens next.",
   steps: [
     {
-      num: "01",
+      num: "1",
       title: "Discover",
       body: "We understand your business, audience and goals.",
     },
     {
-      num: "02",
+      num: "2",
       title: "Plan",
       body: "We create a data-driven strategy tailored to your business.",
     },
     {
-      num: "03",
-      title: "Build & Launch",
-      body: "We build, implement and launch everything to get results.",
+      num: "3",
+      title: "Build and launch",
+      body: "We build, implement and launch everything you need.",
     },
     {
-      num: "04",
-      title: "Optimize",
-      body: "We measure, analyze and optimize for maximum growth.",
+      num: "4",
+      title: "Optimise",
+      body: "We measure, analyse and optimise to keep you growing.",
     },
   ],
   imageAlt:
@@ -359,16 +369,19 @@ export const process = {
 };
 
 export const results = {
-  badge: "Real results. Real growth.",
-  headline: ["We Focus on What", "Matters — Your Growth!"],
-  items: ["More Traffic", "More Leads", "More Customers", "More Revenue"],
+  headline: "We focus on what matters: your growth",
+  items: ["More traffic", "More leads", "More customers", "More revenue"],
 };
 
 export const finalCta = {
-  headline: ["Ready to Build Your", "Growth Engine?"],
-  lead: "Let's build the software, marketing and automation systems your business needs to scale.",
+  headline: "Let's grow your business together.",
+  lead: "Tell us about your salon or gym and we'll help you identify the right next step.",
   imageAlt: "Kryptonix growth strategist pointing towards the strategy call booking button",
 };
+
+/** Home-page footer blurb: `brand.positioning`, set as two short sentences. */
+export const landingBlurb =
+  "A complete business growth partner. We build the technology, bring the traffic, automate the work and help businesses grow.";
 
 export const footerColumns = [
   {
@@ -429,32 +442,33 @@ export const comingSoonShared = {
  * built, and the section exists to say exactly that.
  */
 export const caseStudies = {
-  badge: "In progress",
-  /** Rendered as: plain / violet accent / pink accent. */
-  headline: ["What We're Building", "Right", "Now"],
-  lead: "Real projects, real businesses — results coming soon.",
+  label: "Our work",
+  headline: "What we're building right now",
+  lead: "Real projects, real businesses. Results coming soon.",
   projects: [
     {
       id: "salon-platform",
-      tag: "Salon · In Development",
+      sector: "Salon",
       title: "Salon Growth & Management Platform",
-      body: "Booking, payroll, and inventory — replacing five tools with one dashboard.",
+      body: "Booking, payroll and inventory in one dashboard, replacing five separate tools.",
       status: "In active development",
-      /** Visual weight of the bar only. Deliberately unlabelled: a number here
-       *  would read as a completion stat, which we cannot substantiate. */
-      progress: 0.6,
       icon: "scissors" as const,
-      tone: "pink" as const,
+      interest: "Salon Software" satisfies LeadInterest,
+      crop: "salonLists" as const,
+      imageAlt:
+        "Preview of the salon dashboard: recent appointments with their status, and the most booked services",
     },
     {
       id: "gym-platform",
-      tag: "Gym · In Development",
+      sector: "Gym",
       title: "Gym Operations & Growth Platform",
-      body: "Memberships, scheduling, and payroll — built for how gyms actually run.",
+      body: "Memberships, scheduling and payroll, built for how gyms actually run.",
       status: "In active development",
-      progress: 0.4,
       icon: "dumbbell" as const,
-      tone: "violet" as const,
+      interest: "Gym Software" satisfies LeadInterest,
+      crop: "gymLists" as const,
+      imageAlt:
+        "Preview of the gym dashboard: recent members with their plans, and the most popular workouts",
     },
   ],
   link: "Follow this project",
@@ -467,15 +481,14 @@ export const caseStudies = {
  * button opens the same application form.
  */
 export const careers = {
-  badge: "Careers",
-  /** Rendered as: plain / violet accent / pink accent. */
-  headline: ["Building Something?", "Join", "Us."],
-  lead: "We're a small team building real software for real businesses — not chasing vanity metrics.",
+  label: "Careers",
+  headline: "Building something? Join us.",
+  lead: "We're a small team building real software for real businesses, not chasing vanity metrics.",
   roles: [
     {
       id: "frontend",
       title: "Frontend Developer",
-      blurb: "Help us build the salon & gym dashboards.",
+      blurb: "Help us build the salon and gym dashboards.",
       icon: "code" as const,
     },
     {
@@ -510,7 +523,7 @@ export const careers = {
   ],
   apply: "Apply",
   openTitle: "Don't see a role that fits?",
-  openBody: "We're always happy to hear from talented people — send us your resume.",
+  openBody: "We're always happy to hear from talented people. Send us your resume.",
   openCta: "Send Your Resume",
   emptyTitle: "No open roles right now",
   emptyBody:
@@ -554,6 +567,9 @@ export const leadForm = {
   },
 } as const;
 
+/** One of the enquiry form's "What are you looking for?" options. */
+export type LeadInterest = (typeof leadForm.interests)[number];
+
 /**
  * Crop windows into `public/assets/kryptonix-people.png` (natural 1536 x 1024).
  * Derived from an alpha-occupancy scan of the supplied sheet — the sheet is
@@ -568,15 +584,28 @@ export const PEOPLE_SHEET = { src: "/assets/kryptonix-people.png", w: 1536, h: 1
  * (#EAD7FD salon / #FED4EC gym) than the page's card colours, so any margin
  * would show as a rectangle. The panel is framed with CSS instead.
  */
-export const PRODUCT_SHEET = { src: "/assets/product-dashboards.png", w: 1536, h: 1024 } as const;
+export const PRODUCT_SHEET = {
+  src: "/assets/product-dashboards.png",
+  w: 1536,
+  h: 1024,
+  /** The sheet's own rendered width. Every crop asks for the same, so the
+   *  browser downloads one file however many times the sheet is used. */
+  sizes: "(max-width: 900px) 220vw, 1240px",
+} as const;
 
 export const productCrops = {
   // Panel only, starting right of the dark nav rail: in the sheet the salon
   // chair and the gym dumbbell both overlap that rail (they reach x~811), so
   // including it would drag a slice of each prop in with it.
-  // Panel spans x 808-1505; salon y 13-518, gym y 566 to the sheet's bottom edge.
-  salon: { sx: 809, sy: 10, sw: 698, sh: 510 },
-  gym: { sx: 809, sy: 563, sw: 698, sh: 460 },
+  // Panel spans x 809-1504; salon y 11-519, gym y 565 to the sheet's bottom edge.
+  // Stay inside that: one pixel more and the sheet's coloured background shows
+  // as a thin pink or purple line along the edge.
+  salon: { sx: 810, sy: 12, sw: 694, sh: 507 },
+  gym: { sx: 810, sy: 566, sw: 694, sh: 457 },
+  // Just the lists, for Our Work. Each starts in the gap above them and ends on
+  // white, so no line of text is cut through. Keep the two the same size.
+  salonLists: { sx: 810, sy: 316, sw: 694, sh: 152 },
+  gymLists: { sx: 810, sy: 858, sw: 694, sh: 152 },
 } as const;
 
 export const peopleCrops = {

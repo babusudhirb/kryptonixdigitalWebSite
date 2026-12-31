@@ -1,3 +1,12 @@
+/* Marks the page's first 24px. The bar turns solid when it leaves the screen. */
+.top {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 24px;
+  pointer-events: none;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -215,5 +224,217 @@
   .panel,
   .scrim {
     display: none;
+  }
+}
+
+/* ---------- Home page variant ----------
+   A floating bar of frosted glass: a web approximation of Apple's Liquid Glass,
+   which has no official CSS. Three things make it: a blur that keeps some
+   colour, a translucent white fill, and lit upper and lower edges.
+
+   Load-bearing: <header> itself takes up 80px of the page (72px on tablets),
+   because the hero is pulled up underneath it by exactly 80px. The bar floats
+   inside that box and may hang out below it; its sizes are the --nav-* tokens in
+   landing.module.css. */
+.header.landing {
+  height: 80px;
+  padding-top: var(--nav-top);
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* The page stays clickable either side of the bar. */
+  pointer-events: none;
+}
+
+.landing .bar {
+  --fill: rgba(255, 255, 255, 0.97);
+  --edges: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+
+  width: calc(100% - 2 * var(--nav-side));
+  max-width: 1240px;
+  height: var(--nav-height);
+  padding-inline: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  /* A touch thicker at the top, where the light falls. */
+  background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 80%), var(--fill);
+  box-shadow: 0 8px 32px rgba(35, 20, 70, 0.065), var(--edges);
+  pointer-events: auto;
+  transition: background-color 0.28s ease, box-shadow 0.28s ease;
+}
+/* Over white sections the fill alone would vanish, so a hairline draws the rim. */
+.landing.solid .bar {
+  box-shadow: 0 10px 32px rgba(33, 27, 48, 0.08), 0 0 0 1px rgba(33, 27, 48, 0.045),
+    var(--edges);
+}
+
+/* Only the fill changes on scroll. The blur stays put, so nothing flickers. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .landing .bar {
+    --fill: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(24px) saturate(145%);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+  }
+  .landing.solid .bar {
+    --fill: rgba(255, 255, 255, 0.82);
+  }
+  .landing.menuOpen .bar {
+    --fill: rgba(255, 255, 255, 0.95);
+  }
+}
+
+/* No visible change: the logo's link becomes 44px tall, an easy tap. */
+.landing .brand {
+  padding-block: 5px;
+}
+
+.landing .navList {
+  gap: 4px;
+}
+
+.landing .navLink {
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #292337;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.landing .navLink::after {
+  content: none;
+}
+.landing .navLink:hover {
+  background: rgba(41, 35, 55, 0.05);
+  color: #292337;
+}
+.landing .navActive,
+.landing .navActive:hover {
+  background: rgba(115, 76, 210, 0.08);
+  color: var(--violet);
+}
+
+.header.landing .cta {
+  height: 46px;
+  padding-inline: 20px;
+  font-size: 15px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.header.landing .cta:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+.landing .cta svg {
+  transition: transform 0.2s var(--ease);
+}
+.landing .cta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.landing .burger {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #292337;
+}
+
+/* The menu is a second, more opaque sheet of the same glass, hung under the
+   bar, instead of the full-height drawer the legal pages use. White enough that
+   nothing reads through it on a phone that skips the blur. */
+.landing .panel {
+  top: calc(var(--bar) + 8px);
+  right: var(--nav-side);
+  width: min(380px, 100% - 2 * var(--nav-side));
+  height: auto;
+  max-height: calc(100dvh - var(--bar) - 20px);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  box-shadow: 0 20px 48px rgba(33, 27, 48, 0.14), 0 0 0 1px rgba(33, 27, 48, 0.045);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.28s var(--ease), visibility 0s linear 0.28s;
+}
+.landing .panelOpen {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.28s var(--ease), visibility 0s;
+}
+
+.landing .panelList {
+  gap: 2px;
+}
+.landing .panelLink {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-bottom: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #292337;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.landing .panelLink:hover {
+  padding-left: 14px;
+  background: rgba(41, 35, 55, 0.05);
+  color: #292337;
+}
+.landing .panelLink[aria-current],
+.landing .panelLink[aria-current]:hover {
+  background: rgba(115, 76, 210, 0.08);
+  color: var(--violet);
+}
+
+.scrim.landing {
+  background: rgba(33, 27, 48, 0.32);
+}
+
+@media (max-width: 1180px) {
+  .landing .bar {
+    gap: 16px;
+    padding-inline: 22px;
+  }
+  .landing .navList {
+    gap: 0;
+  }
+  .landing .navLink {
+    padding-inline: 11px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .header.landing {
+    height: 72px;
+  }
+  .landing .bar {
+    padding-inline: 18px 10px;
+    border-radius: 20px;
+  }
+}
+
+/* On the narrowest screens the hero's first line starts 84px down, too close to
+   a floating bar. Eight more pixels of its own background give it room. */
+@media (max-width: 560px) {
+  .header.landing {
+    height: 80px;
+  }
+}
+
+/* For visitors who ask for less transparency, or for more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .landing.header .bar,
+  .landing .panel {
+    background: #fff;
+    border-color: var(--border-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

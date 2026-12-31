@@ -10,6 +10,11 @@ import { ProcessResults } from "@/components/sections/ProcessResults";
 import { Careers } from "@/components/sections/Careers";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { DialogProvider } from "@/components/ui/DialogProvider";
+import landing from "@/components/landing/landing.module.css";
+import { mulish } from "./landing-font";
+
+/** The home page's look. See landing.module.css for what it covers and why. */
+const theme = `${mulish.variable} ${landing.theme}`;
 
 /**
  * Narrative order: Build → Attract → Convert → Automate → Grow.
@@ -17,27 +22,31 @@ import { DialogProvider } from "@/components/ui/DialogProvider";
  * SEO / Ads / AI (get found, drive traffic, save time) → process → results → CTA.
  *
  * DialogProvider wraps the page so every CTA — header, hero, services, the two
- * software cards and the closing banner — can open the strategy form or a
+ * software products and the closing band — can open the strategy form or a
  * coming-soon modal without prop-drilling through the section tree.
+ *
+ * The hero is approved artwork and must stay OUTSIDE the themed wrapper: inside
+ * it, its fonts, colours and buttons would all change.
  */
 export default function HomePage() {
   return (
-    <DialogProvider>
-      <Header />
+    <DialogProvider className={theme}>
+      <Header variant="landing" className={theme} />
       <main id="main">
         <Hero />
-        <MetricStrip />
-        <Services />
-        <SoftwareSolutions />
-        <GrowthChannels />
-        {/* Case Studies sits immediately before the process band; Careers
-            immediately after it — that band is what the nav calls "About Us". */}
-        <CaseStudies />
-        <ProcessResults />
-        <Careers />
-        <FinalCta />
+        <div className={theme}>
+          <MetricStrip />
+          <Services />
+          <SoftwareSolutions />
+          <GrowthChannels />
+          {/* The nav calls this section "Our Work" and the next "Our Process". */}
+          <CaseStudies />
+          <ProcessResults />
+          <Careers />
+          <FinalCta />
+        </div>
       </main>
-      <Footer />
+      <Footer variant="landing" className={theme} />
     </DialogProvider>
   );
 }

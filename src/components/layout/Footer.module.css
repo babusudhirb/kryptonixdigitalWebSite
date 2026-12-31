@@ -137,3 +137,151 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Home page variant ---------- */
+.landing.footer {
+  padding-top: 80px;
+}
+.landing .inner {
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 96px;
+  padding-bottom: 56px;
+}
+.landing .blurb {
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.landing .columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.5fr);
+  gap: 40px 32px;
+}
+.landing .colTitle {
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.landing .colList {
+  gap: 4px;
+}
+.landing .contactList {
+  gap: 4px;
+}
+.landing .contactList li {
+  padding-block: 4px;
+}
+/* The link covers its row's padding as well, so the whole row can be tapped. */
+.landing .contactList a {
+  margin-block: -4px;
+  padding-block: 4px;
+}
+.landing .colLink,
+.landing .address {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+/* Padding, not a bigger gap, so the space between links is tappable too. */
+.landing .colList .colLink {
+  display: inline-block;
+  padding-block: 4px;
+}
+.landing .colLink:hover {
+  padding-left: 0;
+  color: var(--violet);
+}
+.landing .contactIcon {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  background: none;
+}
+.address strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+}
+.landing .contactList .directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-block: 0;
+  padding-block: 0;
+  color: var(--violet);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+.directions svg {
+  flex: none;
+  transition: transform 0.2s var(--ease);
+}
+.landing .contactList .directions:hover {
+  color: var(--violet-deep);
+}
+.directions:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* The rule stops where the columns do, instead of running into the gutters. */
+.landing .legal {
+  position: relative;
+  padding-block: 24px;
+  border-top: 0;
+  font-size: 14px;
+}
+.landing .legal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: var(--gutter);
+  height: 1px;
+  background: var(--border);
+}
+.landing .legalLinks a {
+  padding-block: 4px;
+}
+.landing .legalLinks a:hover {
+  color: var(--violet);
+}
+
+@media (max-width: 1024px) {
+  .landing.footer {
+    padding-top: 64px;
+  }
+  .landing .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-bottom: 48px;
+  }
+}
+@media (max-width: 720px) {
+  .landing.footer {
+    padding-top: 56px;
+  }
+  .landing .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+  /* The address needs the width; the two link lists sit side by side above it. */
+  .landing .columns > :last-child {
+    grid-column: 1 / -1;
+  }
+  /* Taller rows for fingers. */
+  .landing .colList .colLink,
+  .landing .contactList a {
+    padding-block: 7px;
+  }
+  .landing .contactList a {
+    margin-block: -7px;
+  }
+  .landing .contactList li {
+    padding-block: 7px;
+  }
+  .landing .colList,
+  .landing .contactList {
+    gap: 0;
+  }
+}

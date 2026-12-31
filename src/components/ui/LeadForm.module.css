@@ -49,7 +49,7 @@
   width: 100%;
   height: 46px;
   padding-inline: 14px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--field-border, var(--border-2));
   border-radius: var(--r-btn);
   background: #fdfbff;
   color: var(--ink);
@@ -59,7 +59,7 @@
 }
 
 .input::placeholder {
-  color: #a49dba;
+  color: var(--field-placeholder, #a49dba);
 }
 
 .input:hover {

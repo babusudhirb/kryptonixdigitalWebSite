@@ -1,7 +1,9 @@
 # KRYPTONIX — Digital & AI Solutions
 
 Marketing homepage for Kryptonix, built to match the supplied design reference
-(`../final webiste.png`) using the supplied Kryptonix image assets.
+(`../final webiste.png`) using the supplied Kryptonix image assets. The hero
+still follows that reference exactly. Everything below it was redesigned in
+December 2026: see [The landing theme](#the-landing-theme).
 
 ## Run
 
@@ -25,40 +27,120 @@ npm run lint
 - **TypeScript**, **CSS Modules** + CSS custom properties. No utility framework:
   the design is a bespoke match to a raster reference, so tokens live in
   `src/app/globals.css` and each section owns a co-located `.module.css`.
-- **lucide-react** for outline icons; every other graphic (logo, growth chart,
-  rocket, curly arrow, dashed connectors) is hand-authored inline SVG.
-- Fonts: **Plus Jakarta Sans** (display) + **Inter** (body), committed to the
-  repo as the official variable TTFs (`src/app/fonts/`, SIL OFL 1.1) and loaded
-  with `next/font/local` — the build needs no network access for fonts.
-  Inter's optical-size axis is pinned by `font-optical-sizing: none` in
-  `globals.css`; remove that and large text changes shape.
+- **lucide-react** for outline icons; the growth chart with its rocket is
+  hand-authored inline SVG.
+- Fonts: **Plus Jakarta Sans** (display) + **Inter** (body), self-hosted from
+  `src/app/fonts/` (SIL OFL 1.1) with `next/font/local`, so the build needs no
+  network access for fonts. The site loads a WOFF2 cut of each: Latin
+  characters, weights 400 and up, 58 KB for the pair. The official variable
+  TTFs they were cut from (1,028 KB) sit beside them as masters; see
+  "Cutting the fonts again" below.
+- The home page below the hero sets its headings in **Mulish** instead: a 17 KB
+  Latin subset holding weights 600 to 700, declared in `app/landing-font.ts`.
+  Only `app/page.tsx` imports it, so the legal pages never download it.
 
 ## Structure
 
 ```
 src/
   app/          layout (fonts, metadata, JSON-LD) · page · globals.css
+                landing-font.ts (Mulish, home page only)
                 icon.png (tab icon, cropped from the logo mark)
                 privacy/ · terms/ — placeholder legal routes
                 api/lead/route.ts    — strategy-call intake
                 api/careers/route.ts — job application intake (multipart)
   content/      site.ts — every string, link and data row on the page
+                stats.ts — the business statistics, and which are on hold
   lib/          mailer.ts · validate.ts (shared rules) · links.ts
   components/
     layout/     Header (sticky + mobile drawer) · Footer · Logo · LegalPage
     sections/   Hero · MetricStrip · Services · SoftwareSolutions
                 GrowthChannels (SEO/Ads/Automation) · CaseStudies
                 ProcessResults · Careers · FinalCta
-    ui/         Reveal · SpriteImage · FlowSteps · Icons · useTilt
-                DialogProvider · Modal · ComingSoon · LeadForm · ApplicationForm
-    graphics/   RocketChart · CurlyArrow · ServiceVisual (unused, kept)
+                AlsoIncluded (the expandable list on a service card)
+    landing/    landing.module.css (the home page's theme) · Sentences
+    ui/         Appear · Reveal · CountUp · SpriteImage · FlowSteps · Icons
+                DialogProvider · DialogButton · Modal · ComingSoon
+                LeadForm · ApplicationForm · useTilt (unused, kept)
+    graphics/   RocketChart · CurlyArrow, ServiceVisual (unused, kept)
 public/assets/  the supplied Kryptonix images (originals unmodified)
+                services/ - two licensed photographs, see docs/image-sources.md
+docs/           image-sources.md (origin and licence of outside photographs)
 ```
 
 Section order on the home page: Hero → MetricStrip → Services → SoftwareSolutions
 → GrowthChannels → **CaseStudies** → ProcessResults → **Careers** → FinalCta.
-Case Studies sits immediately before the process band and Careers immediately
-after it, because that band is what the nav labels "About Us".
+The nav calls Case Studies "Our Work" and the process band "Our Process" on the
+home page, "Case Studies" and "About Us" on the legal pages. Only the words
+differ (`landingLabel()` in `site.ts`): the anchors are the same everywhere.
+
+## The landing theme
+
+The home page is mostly white, with charcoal type, one purple (`#6542C6`) for
+links and icons and one pink (`#BC1261`) for "Book a Strategy Call". All of it
+comes from `components/landing/landing.module.css`, which re-declares the
+existing tokens under a `.theme` class instead of changing `globals.css`.
+
+`app/page.tsx` puts that class on the header, on the wrapper around everything
+below the hero, on the footer and on the dialogs. So:
+
+- **the hero sits outside it** and keeps every original value. Moving `<Hero />`
+  inside the wrapper changes its fonts, colours and buttons;
+- **`/privacy` and `/terms` never receive it.** `Header` and `Footer` take
+  `variant="landing"`, and the shared dialogs read a few CSS variables that fall
+  back to their old values, so both pages render as they always have.
+
+The section components render on the server. The only client code they add is
+`DialogButton` (opens a dialog), `Appear` (a 12px fade-in), `CountUp` (the
+statistics) and `AlsoIncluded` (the expandable lists). The page is complete
+without JavaScript: `Appear` hides a block only after hydration, only while it is
+still below the screen, and never with reduced motion; the real number is always
+the statistic's text; and `AlsoIncluded` is a native `<details>` until its script
+runs.
+
+### The floating menu bar
+
+On the home page the header is an invisible box with the glass bar inside it. The
+box must keep taking up 80px (72px from 561 to 1024px), because the hero is
+pulled up underneath it by exactly 80px. The bar's own size and position are
+`--nav-side`, `--nav-top` and `--nav-height` in `landing.module.css`, which also
+set where in-page links stop. At 560px and below the box is 80px again, so the
+hero starts 8px lower than it used to and its first line clears the bar.
+
+The glass is an approximation of a system material, made with `backdrop-filter`
+and lit edges. It is near-white where blur is unsupported, and solid for visitors
+who ask for less transparency or more contrast. An `IntersectionObserver` on a
+24px marker at the top of the page makes the bar more opaque once scrolled; there
+is no scroll listener.
+
+### The service cards
+
+Each of the six has its own `tone` in `site.ts`, defined in
+`Services.module.css`. Cards are white at rest. The colour appears on hover where
+a real pointer exists, on keyboard focus, and briefly while pressed on touch.
+
+## Cutting the fonts again
+
+Needed only if the site has to show characters the cuts lack, such as Greek or
+Cyrillic. Until then those fall back to the visitor's own system font. With
+`pip install fonttools brotli`:
+
+```
+fonttools varLib.instancer Inter-Variable.ttf opsz=14 wght=400:900 -o inter.ttf
+fonttools subset inter.ttf --flavor=woff2 --output-file=Inter-Latin.woff2 \
+  --name-IDs='*' --notdef-outline \
+  --layout-features=calt,ccmp,clig,kern,liga,locl,mark,mkmk,rlig,rclt,rvrn,case,lnum,pnum,tnum \
+  --unicodes=20-7E,A0-17F,218-21B,2BB,2BC,2C6,2DA,2DC,304,308,329,1E9E,2000-206F,20AC,20B9,2122,2190-2199,21D2,2212,2215,2248,2260,2264,2265,2713,FEFF,FFFD
+```
+
+Plus Jakarta Sans is the same with `wght=400:800`, no `opsz`, and `A0-FF,131,152,153`
+in place of `A0-17F,218-21B,1E9E`. Start both weight ranges at 400, the masters'
+default: a range that begins elsewhere rounds the outlines differently, and the
+hero's heading would no longer match pixel for pixel.
+
+`globals.css` still sets `font-optical-sizing: none`. The Inter cut has no
+optical-size axis, so the rule does nothing today. Keep it: if the full TTF is
+ever loaded again, large text changes shape without it.
 
 ## Dialogs and lead capture
 
@@ -68,15 +150,18 @@ rather than an `<a href="#contact">`:
 
 | Trigger | Opens |
 |---|---|
-| "Book a Strategy Call" (header, drawer, hero, services, final CTA) | `LeadForm` |
-| the three channel CTAs in `GrowthChannels` | `LeadForm` |
+| "Book a Strategy Call" (header, drawer, hero, final CTA) | `LeadForm` |
+| "Explore ..." on the six service cards | `LeadForm`, with that service chosen |
+| the three channel CTAs in `GrowthChannels` | `LeadForm`, with that service chosen |
 | "Explore Salon Software" / "Explore Gym Software" | `ComingSoon` |
 | "Talk to Us" inside a coming-soon dialog | `LeadForm` |
-| "Follow this project" in Case Studies | `LeadForm` |
+| "Follow this project" in Case Studies | `LeadForm`, with that product chosen |
 | every "Apply" / "Send Your Resume" in Careers | `ApplicationForm` |
 
-`open()` takes an optional payload, used by the Careers role rows to
-pre-select the role in the application form.
+`open()` takes an optional payload: the role to pre-select in the application
+form, or the service to pre-select in the enquiry form. Each service names its
+option in `interest` in `site.ts`, typed against `leadForm.interests`, so a name
+the form does not offer fails the build. The visitor can still change it.
 
 `Modal` is the shared shell — `aria-modal`, Escape, backdrop click, a Tab focus
 trap and focus restored to the trigger, lifted from the drawer logic already in
@@ -141,15 +226,6 @@ Add or remove an entry and the rows update; empty the array entirely and the
 section automatically falls back to a "no open roles — send us your resume"
 card. No component edit is needed either way.
 
-## Card tilt
-
-`ui/useTilt.ts` is a small ref-free hook (no dependency) spread onto the service,
-case-study and solution cards for one consistent intensity site-wide:
-
-- fine pointer → rotates toward the cursor, capped at ±6°, one write per frame;
-- coarse pointer → no rotation, a brief `scale(0.985)` on press instead;
-- `prefers-reduced-motion: reduce` → returns no handlers at all.
-
 ## The three supplied `.svg` files are not vectors
 
 `kryptonix_logo.svg`, `kryptonix_seo_girl_cutout footer.svg` and
@@ -176,17 +252,9 @@ needs **no `clip-path` and no `filter`** — anything applied there only softens
 it again.
 
 Every supplied reference PNG is treated the same way: **the artwork is the only
-raster.** Headings, service titles, blurbs, checklists, chips and buttons are
-all live HTML, so nothing is a screenshot of a design and nothing is lost to
-search or a screen reader.
-
-The services board is a reference for composition only; the section is built as
-real HTML/CSS. Its six cards are salon/gym specific, which the six services on
-this site are not — the card anatomy was reproduced, the copy was not. The
-board's per-card product photography was never supplied, so each card's visual
-well holds a hand-authored vignette (`graphics/ServiceVisual.tsx`) rather than
-invented stock imagery. Its bottom stats strip is deliberately omitted: the
-`MetricStrip` two sections above already carries the numbers.
+raster.** Headings, service titles, blurbs, checklists and buttons are all live
+HTML, so nothing is a screenshot of a design and nothing is lost to search or a
+screen reader.
 
 ## Working with the supplied imagery
 
@@ -205,122 +273,63 @@ worth knowing before editing them:
    | `ads-specialist.png` | `#F5F1FA` | `--asset-ads` |
 
    Change a card background without changing its token and a grey rectangle
-   appears around the photo. (The salon and gym cards are exempt: their
-   dashboards are cropped tight and framed in CSS, so they sit on
-   `--asset-salon` / `--asset-gym` as deliberate floating panels.)
+   appears around the photo. (The dashboards are exempt: they are cropped tight
+   and framed in CSS, as panels on the section's own ground.)
 
 2. **Several assets carry edge artifacts** from the wider compositions they were
    cropped out of. These are removed with `clip-path` at render time rather
    than by editing the originals — see the comments in
-   `GrowthChannels.module.css` and `FinalCta.module.css`.
+   `GrowthChannels.module.css`.
 
 ### Sprite sheets
 
 Two source sheets are cropped with CSS at render time by
 `components/ui/SpriteImage.tsx` — no derivative image files are produced, and
-each sheet is downloaded once and shared by both of its crops. Crop boxes live
+each sheet is downloaded once and shared by all of its crops. Crop boxes live
 in `src/content/site.ts`:
 
 | Sheet | Crops | Used by |
 |---|---|---|
-| `product-dashboards.png` 1536×1024 | `productCrops.salon` / `.gym` | the two software cards |
-| `kryptonix-people.png` 1536×1024 | `peopleCrops.team` / `.pointing` | Strategy circle, final CTA |
+| `product-dashboards.png` 1536×1024 | `productCrops.salon` / `.gym` | the two software products |
+| the same file | `productCrops.salonLists` / `.gymLists` | the two project cards in Our Work |
+| `kryptonix-people.png` 1536×1024 | `peopleCrops.team` | the results panel under Our Process |
 
 The product crops are tight to each dashboard panel and deliberately exclude
 the dark nav rail — in the source sheet the salon chair and the gym dumbbell
-overlap that rail, so including it drags a slice of each prop in. The rounded
-corners and shadow that frame the panel come from `.shotImage` in
-`SoftwareSolutions.module.css`, not from the artwork.
+overlap that rail, so including it drags a slice of each prop in. They also stop
+short of the sheet's coloured background, which would show as a thin pink or
+purple line along the edge. The rounded corners and shadow that frame the panel
+come from `.shot` in
+`SoftwareSolutions.module.css`, not from the artwork. Its 22px corner is
+deliberately rounder than the drawn one, to hide a sliver of the rail in the gym
+crop.
 
-### The services banner
+Our Work shows only the lists from the same dashboards: recent appointments and
+recent members. Neither product has launched, so a revenue chart beside "real
+projects" could be taken for a client's result. Every use of the sheet passes
+`PRODUCT_SHEET.sizes`; with a different value the browser would fetch the file a
+second time.
 
-**Two crops, one per breakpoint.** The two supplied boards are composed
-differently — the desktop one is a wide band, the phone one is a portrait with
-the figures centred — so each breakpoint gets its own file. Both are rendered by
-`Services.tsx`; CSS lays out exactly one of them, and the hidden one is given
-`sizes: 0px` so the browser never downloads it.
+### The services photographs
 
-| Breakpoint | File | Size | Source |
-|---|---|---|---|
-| > 760px | `services-banner-desktop.png` | 1774×672 (2.64:1) | `../service image .png` (1774×887), band `y 40→712` |
-| ≤ 760px | `services-banner.png` | 1199×842 (1.42:1) | `../new mobile image.png` (1199×1312) at `top: 226, height: 842` |
+Two real photographs, one of a salon and one of a gym, sit above the six service
+cards. They replaced a composite banner. Where they come from, their licence and
+how to swap them is in [`docs/image-sources.md`](docs/image-sources.md).
 
-The phone source is flat `#f5f3fe` everywhere outside y 260–1033, so its crop
-keeps ~34px of flat margin top and bottom — which is what the CSS edge-fade
-dissolves into without ever touching artwork. The desktop source is full-bleed
-photography with no flat margin at all, so its fade is only **3% left/right**
-(4% top, 14% bottom): a deeper one eats the salon shelves and the dumbbell rack,
-which are the whole point of those edges.
+- One file per picture for every screen size. `next/image` serves the width each
+  screen needs, and nothing downloads until the section is near the screen.
+- `focus` in `servicePhotos` is the `object-position` that keeps each subject in
+  frame when the box changes shape: 360px tall on desktop, 16:10 on phones.
+- **The people in them are not Kryptonix customers.** No caption or copy may
+  suggest that they are.
 
-**2.64:1 is not a taste call — it is the tightest band that keeps everything.**
-The approved board (`../service section in one screen .png`) puts the visual at
-full width at exactly 2.64:1, and the artwork uses every millimetre of it: the
-handwritten "Everything Your Salon or Gym Needs to Grow" sits at the very top,
-and the "Local SEO" and "Growth Playbook" labels at the very bottom. Crop or
-`object-fit: cover` a single percent off the height and lettering disappears —
-a `max-height: min(42vh, 420px)` version was built and cut all three.
-
-So `.bannerWide` is bounded by **width only**: `width: 100%; max-width: 1100px`,
-no `max-height`, no `object-fit`. That renders **1100×417 at 1440×900** — 90% of
-the 1216px container, with the 3% fade dissolving what is left, so there is no
-floating rectangle and no side margin to notice. Below 1100px of container it is
-simply full width (960×364 at 1024, 704×267 at 768).
-
-An earlier build bounded it by height instead (`max-height: min(33vh, 300px)`
-with `width: auto`) and it rendered **691×297 inside 1216** — a small centred
-photo with 260px of blank either side. That is the failure mode; do not go back
-to it.
-
-The 1100px is a joint budget with the head block and the cards: at 1440×900 the
-heading, the full-width visual and the first row of cards down to their bullets
-land in one screen (first card top y≈646). Fitting the row's CTAs as well would
-need a ~340px visual, which crops lettering — see above. **Both card rows in
-900px is arithmetically impossible** (head 238 + visual 417 + 2×312 > 900) and
-`min-height: 100vh` is not used anywhere.
-
-The six cards were scaled down ~15% for that budget (padding 16/18/18, tile 44,
-title 17.5px, body 13.5/1.55, bullets 13px, CTA 38px) with **nothing removed**.
-Four of those properties — `.points { gap }`, `.points li { font-size }`,
-`.body { line-height }` and `.cta { height }` — are the only ones the phone
-layout did not already override, so they are restored inside the `≤760px` block.
-That guard is load-bearing: the mobile Services section renders **pixel-identical
-to before the change** at 430, 390, 375 and 360, which is a checked assertion,
-not a hope.
-
-Two rules make each read as part of the section rather than a pasted rectangle:
-
-- **no frame** — no `border-radius`, no border, no shadow. The flat `#f5f3fe`
-  the phone artwork sits on is within 5/255 of `--bg-page`, so that field is
-  already invisible;
-- **a `mask-image` edge fade**, composited with `mask-composite: intersect`. A
-  *mask*, deliberately — no `blur`, no `opacity`, no `backdrop-filter`.
-  "Submerged" here means the edges dissolve; the people stay exactly as sharp
-  as the source.
-
-Measured density, from the bytes actually served (not `naturalWidth` — see the
-note below), with `quality={88}`; the default 75 visibly softens the faces and
-the baked labels:
-
-| Asset | DPR 1 | DPR 2 | DPR 3 |
-|---|---|---|---|
-| `services-banner.png` @390 | — | 1.06× | 1.02× |
-| `services-banner-desktop.png` @1100 | 1.61× | **0.81×** | — |
-
-The desktop 0.81× is **source-limited and expected**: the supplied board is
-1774px wide, and 1100 CSS px on a retina screen wants 2200. There is no higher
-resolution available — `../salons_gyms_services.svg` turns out to embed the
-1226×1283 reference board, not an original. If the people read soft on a retina
-desktop, that is the reason. Do **not** add a sharpening filter, and do not blur
-anything to disguise it.
-
-**Never `cover`-crop this into a box of a different ratio.** An earlier version
-forced `aspect-ratio: 4/5` on a landscape crop, which scaled the artwork ~3× to
-fill the box — the single biggest cause of the "blurry people" complaint.
+The old banner files, `services-banner.png` and `services-banner-desktop.png`,
+are no longer used on any page. They are kept because they were supplied.
 
 ### Image formats
 
 `next.config.ts` serves **WebP only**. AVIF at the default quality came out 40%
-smaller than WebP for the same banner, and it showed on faces and small baked
+smaller than WebP for the same artwork, and it showed on faces and small baked
 text. Sharpness is worth the bytes on this page.
 
 > When comparing image sharpness, `naturalWidth` is **not** the file's pixel
@@ -331,13 +340,10 @@ text. Sharpness is worth the bytes on this page.
 
 ### Known asset limits
 
-- On a DPR-3 phone the dashboards render at ~0.66x pixel density (desktop
-  retina is a comfortable 1.16x). This is source-limited: the panel is 698px
-  wide in the sheet, and a 350px slot on a 3x screen wants 1050. It is a 2.5x
-  improvement on what preceded it; only a wider dashboard export reaches 1.0x.
-- The phone services banner clears 1× even on DPR 3 (1.02×). The desktop one
-  does not: full-width costs density, and 1100 CSS px off a 1774px source is
-  0.81× on retina. Only a wider export of `../service image .png` fixes it.
+- The dashboards are 694px wide in the sheet, and that is all the detail there
+  is. Shown up to 560px wide on desktop so their labels can be read, they are
+  sharp on a normal screen (1.25x) and a little soft on a retina one (0.62x). On
+  a DPR-3 phone they sit at ~0.66x. Only a wider dashboard export fixes either.
 - The hero composite sits at 0.93–0.98x on retina — marginal, and left as-is by
   instruction. Its orbit labels are raster text, which is where that shows.
 - The salon chair / plant and gym kettlebell / dumbbell are not in the card
@@ -380,35 +386,19 @@ The phone layout is authored, not a scaled desktop.
   0.71**, i.e. a taller re-arrangement of the same six nodes that does not exist
   in this asset; its type and its 34px-tall buttons are also smaller than the
   shipped, tappable ones, which is what buys it the extra room.
-- **Services** — below 760px the section is the header, the illustration bled to
-  the viewport edges at its natural ratio (~274px tall at 390, 32% of the
-  screen), then **one 2×3 grid of compact cards**. Each card
-  is a disclosure whose **only** control is the chevron: a dedicated 40×40
-  `<button aria-expanded aria-controls>` parked at the card's right edge, with
-  the heading beside it as plain text. Tapping the icon, the title, the blurb,
-  a bullet or any empty part of the card does nothing. Do **not** re-attach the
-  handler to the card or stretch a `::after { inset: 0 }` overlay from the
-  button — an earlier version did both, and an open card then collapsed wherever
-  you touched it. Opening a card makes it span the full row
-  (`grid-column: 1 / -1`) so the bullets and CTA fit, and moves the chevron from
-  the card's vertical centre to its top right. The collapse is a media-query
-  default, not a JS one, so nothing flashes before hydration. Do not re-add a
-  separate chips strip — these cards *are* the chips.
-- **Process** — below 560px the four steps are a horizontal **snap rail**, not a
-  stack. `min-width: 0` on both `.processCopy` and `.steps` is load-bearing:
-  without it the flex row grows to its content width and gets clipped by
-  `.card { overflow: hidden }` instead of scrolling, silently hiding steps 3
-  and 4. The rail is `tabIndex={0}` + `role="group"` so its four-step count
-  survives the scroll.
-- **Drawer** — the closed off-canvas panel lives inside `.panelClip`, a fixed
-  viewport-sized frame with `overflow: clip`. Without it the panel's resting
+- **Services** — one column: heading, two photographs, six cards. Nothing is
+  hidden behind a tap except each card's extra details, under "Also included".
+- **Process** — the four steps read straight down, joined by a thin line.
+- **Drawer** — on the home page the menu is a sheet hung under the floating bar;
+  on the legal pages it is still a full-height drawer. The closed panel lives
+  inside `.panelClip`, a fixed viewport-sized frame with `overflow: clip`. Without it the panel's resting
   position inflates `documentElement.scrollWidth` by ~340px even while hidden.
   `clip` rather than `hidden`: `hidden` would create a scroll container and
   break the sticky header.
 
   **The scrim and `.panelClip` are siblings of `<header>`, never children of
-  it.** Past 24px of scroll the bar gains `.solid`, which sets
-  `backdrop-filter` — and a filtered element becomes the containing block for
+  it.** On the legal pages, past 24px of scroll, the bar gains `.solid`, which
+  sets `backdrop-filter` — and a filtered element becomes the containing block for
   its `position: fixed` descendants. Nested inside, the whole drawer was being
   laid out inside the 72px bar and clipped out of existence, so the burger
   worked at the top of the page and did nothing anywhere below it. Anything
@@ -422,25 +412,44 @@ The phone layout is authored, not a scaled desktop.
   closes the drawer if the viewport crosses to desktop while it is open —
   otherwise the lock would outlive the panel that owns it.
 
-Verified at 1440×900, 1280×800, 1024×1366, 768×1024, 430×932, 390×844, 375×812
-and 360×800: `scrollWidth - clientWidth === 0` at every one — measured **with
-`body { overflow-x }` neutralised**, so that backstop is not what is holding the
-number down — and no console errors. Elements that *look* like overflow in a DOM
-sweep (the hero orbit, the sprite crops, the process steps) all sit inside a
-clip or scroll container.
+  Closing the menu or a dialog hands focus back with
+  `focus({ preventScroll: true })`. The bar is sticky and `html` sets
+  `scroll-padding-top`, so a plain `focus()` on a header button made the browser
+  scroll the page up by about 440px.
 
-The drawer is verified open-able from the top, the middle and the bottom of the
-page at 390×844, 360×800 and 768×1024, closing on Escape, on the backdrop and on
-a nav link (which then scrolls to its section), with `body.style.overflow`
-restored each time. The accordion is verified to toggle from the chevron only —
-by click, by tap and by Enter/Space — and to stay open when the icon, title,
-blurb, bullets, card padding and card head are clicked.
+Checked in Chromium at 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366,
+1440, 1536 and 1920px wide, on this page and both legal pages:
+`scrollWidth - clientWidth === 0` at every one, measured **with `overflow-x` on
+`html` and `body` switched off**, so that backstop is not what is holding the
+number down. No console errors at 390 or 1440. What *looks* like overflow in a DOM
+sweep (the closed drawer, the hero orbit, the dashboard screenshots, the team
+picture) all sits inside a clipping parent. Firefox and Safari have not been
+checked.
+
+The drawer is checked at 390×844: opened from the top, the middle and the bottom
+of the page, and closed by Escape, by tapping outside, by the X and by a nav link
+(which then scrolls to its section). Each time the page can scroll again and has
+not moved. "Also included" is checked by click, by tap and from the keyboard.
 
 ## Editing content
 
-All copy is in `src/content/site.ts`. The metric-strip figures
-(250+ / 50K+ / 98% / 24/7 / 10+) are **design values carried over from the
-supplied concept**, not verified business numbers — replace them there.
+All copy is in `src/content/site.ts`, apart from the business statistics.
+
+The statistics are in `src/content/stats.ts`, and only there. A figure with a
+`hold` line has not been confirmed by the business yet. It shows in `npm run dev`,
+but `npm run build` leaves it out of the page and names it in the build log. On
+31 December 2026 that applies to **7+ Businesses Empowered, 10K+ Leads Generated
+and 98% Client Retention**, so a live build shows only the other two. To publish a
+figure, correct it if needed and delete its `hold` line. No figure on the page has
+been independently verified.
+
+To check the design of a production build with every figure in it, set
+`SHOW_HELD_STATS=1` while building. Never set it on the host.
+
+The Bengaluru office is `office` in `site.ts`. The home page footer, its Get
+Directions link and the address in the JSON-LD all read it from there. The
+Hyderabad address in the footer's Contact column is separate: `brand.address` in
+the same file.
 
 `brand.email` is `support@kryptonix.digital`, and the JSON-LD in `layout.tsx`
 reads it from there.

@@ -41,7 +41,10 @@
   inset: 0 0 auto;
   height: 132px;
   border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: linear-gradient(170deg, #f6efff 0%, rgba(253, 247, 255, 0) 100%);
+  background: var(
+    --dialog-wash,
+    linear-gradient(170deg, #f6efff 0%, rgba(253, 247, 255, 0) 100%)
+  );
   pointer-events: none;
 }
 
