@@ -437,11 +437,10 @@ All copy is in `src/content/site.ts`, apart from the business statistics.
 
 The statistics are in `src/content/stats.ts`, and only there. A figure with a
 `hold` line has not been confirmed by the business yet. It shows in `npm run dev`,
-but `npm run build` leaves it out of the page and names it in the build log. On
-31 December 2026 that applies to **7+ Businesses Empowered, 10K+ Leads Generated
-and 98% Client Retention**, so a live build shows only the other two. To publish a
-figure, correct it if needed and delete its `hold` line. No figure on the page has
-been independently verified.
+but `npm run build` leaves it out of the page and names it in the build log. To
+publish it, correct it if needed and delete its `hold` line. The business
+confirmed all five current figures on 31 December 2026, so none is on hold. None
+has been independently verified.
 
 To check the design of a production build with every figure in it, set
 `SHOW_HELD_STATS=1` while building. Never set it on the host.
